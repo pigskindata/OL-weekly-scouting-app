@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OL ID | Pigskin Varsity</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b12;
+      --panel: #101827;
+      --panel-2: #162235;
+      --line: #263650;
+      --text: #f4f7fb;
+      --muted: #a9b7c9;
+      --gold: #f5c542;
+      --gold-dark: #8a6408;
+      --danger: #ff8a8a;
+      --success: #8be0a4;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(245, 197, 66, 0.14), transparent 34rem),
+        linear-gradient(180deg, #0a111f 0%, var(--bg) 52%, #05080e 100%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: var(--gold); }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem clamp(1rem, 4vw, 2.5rem);
+      border-bottom: 1px solid rgba(245, 197, 66, 0.18);
+      background: rgba(7, 11, 18, 0.82);
+      backdrop-filter: blur(14px);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .brand { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
+    .mark {
+      width: 2.65rem;
+      height: 2.65rem;
+      border-radius: 0.8rem;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #1d2c46, #0c1424);
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      color: var(--gold);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.02em; }
+    .brand p { margin: 0.12rem 0 0; color: var(--muted); font-size: 0.86rem; }
+    .account { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+    .account-name {
+      color: var(--muted);
+      font-size: 0.9rem;
+      max-width: 16rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    main { width: min(1120px, calc(100% - 2rem)); margin: 2rem auto 3rem; }
+    .card {
+      background: linear-gradient(180deg, rgba(22, 34, 53, 0.96), rgba(13, 22, 38, 0.96));
+      border: 1px solid var(--line);
+      border-radius: 1.25rem;
+      box-shadow: var(--shadow);
+      padding: clamp(1.15rem, 3vw, 2rem);
+    }
+    .narrow { width: min(520px, 100%); margin: 0 auto; }
+    .hidden { display: none !important; }
+    .eyebrow {
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 0.55rem;
+    }
+    h2 { margin: 0 0 0.65rem; font-size: clamp(1.55rem, 4vw, 2.3rem); line-height: 1.08; }
+    h3 { margin: 0 0 0.65rem; font-size: 1.08rem; }
+    p { line-height: 1.55; }
+    .muted { color: var(--muted); }
+    .stack { display: grid; gap: 1rem; }
+    .grid { display: grid; gap: 1rem; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 760px) { .grid.two { grid-template-columns: 1fr; } }
+    label { display: grid; gap: 0.4rem; font-weight: 700; color: #dce7f5; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #334a6d;
+      border-radius: 0.8rem;
+      background: #08111f;
+      color: var(--text);
+      padding: 0.82rem 0.9rem;
+      font: inherit;
+      outline: none;
+    }
+    textarea { min-height: 10rem; resize: vertical; }
+    input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.16); }
+    .hint { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    .btn {
+      border: 1px solid #3a557d;
+      border-radius: 0.8rem;
+      background: #14233a;
+      color: var(--text);
+      padding: 0.78rem 1rem;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--gold); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn.primary { background: var(--gold); border-color: var(--gold); color: #161000; }
+    .btn.primary:hover:not(:disabled) { background: #ffd45f; }
+    .btn.small { padding: 0.48rem 0.68rem; border-radius: 0.62rem; font-size: 0.88rem; }
+    .btn.danger { border-color: #7a3a3a; background: #2a1418; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; }
+    .alert {
+      border-radius: 0.85rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid;
+      line-height: 1.45;
+    }
+    .alert.error { color: #ffd7d7; background: rgba(122, 31, 31, 0.28); border-color: rgba(255, 138, 138, 0.45); }
+    .alert.success { color: #dcffe6; background: rgba(31, 102, 54, 0.28); border-color: rgba(139, 224, 164, 0.45); }
+    .alert.info { color: #e7eef9; background: rgba(38, 54, 80, 0.42); border-color: var(--line); }
+    .identity {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      padding: 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: rgba(8, 17, 31, 0.62);
+    }
+    .avatar {
+      width: 4.2rem;
+      height: 4.2rem;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, var(--gold), #b88416);
+      color: #171100;
+      font-size: 1.35rem;
+      font-weight: 950;
+    }
+    .identity h3 { margin-bottom: 0.25rem; font-size: 1.35rem; }
+    .identity p { margin: 0.15rem 0; }
+    .empty {
+      border: 1px dashed rgba(245, 197, 66, 0.42);
+      border-radius: 1rem;
+      padding: 1.2rem;
+      background: rgba(245, 197, 66, 0.06);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .toolbar label { min-width: min(360px, 100%); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(245, 197, 66, 0.42);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 0.28rem 0.62rem;
+      font-size: 0.8rem;
+      font-weight: 850;
+      text-transform: capitalize;
+    }
+    .badge.off { border-color: rgba(255, 138, 138, 0.45); color: var(--danger); }
+    .badge.on { border-color: rgba(139, 224, 164, 0.45); color: var(--success); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 1rem; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; background: rgba(8, 17, 31, 0.5); }
+    th, td { padding: 0.85rem; border-bottom: 1px solid rgba(38, 54, 80, 0.72); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(22, 34, 53, 0.72); }
+    tr:last-child td { border-bottom: 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #050b14;
+      border: 1px solid #263650;
+      border-radius: 0.45rem;
+      padding: 0.18rem 0.38rem;
+      color: #ffe08a;
+      word-break: break-all;
+    }
+    .sheet-row {
+      display: grid;
+      gap: 0.65rem;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: rgba(8, 17, 31, 0.55);
+    }
+    .sheet-head { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; }
+    footer { color: var(--muted); text-align: center; padding: 0 1rem 2rem; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">OL</div>
+      <div>
+        <h1>OL ID</h1>
+        <p>Pigskin Varsity account access</p>
+      </div>
+    </div>
+    <div class="account">
+      <span id="accountName" class="account-name"></span>
+      <button id="signOutBtn" class="btn small hidden" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="loadingView" class="card narrow" aria-live="polite">
+      <p class="eyebrow">OL ID</p>
+      <h2>Loading your account…</h2>
+      <p class="muted">Checking your sign-in and program access.</p>
+    </section>
+
+    <section id="loginView" class="card narrow hidden">
+      <p class="eyebrow">Player and coach sign in</p>
+      <h2>Sign in to OL ID</h2>
+      <p class="muted">Players use the username from their coach. Coaches use their email address.</p>
+      <form id="loginForm" class="stack">
+        <label>
+          Username or coach email
+          <input id="identifier" name="identifier" type="text" autocomplete="username" required placeholder="landon.graves9 or coach@school.edu">
+        </label>
+        <label>
+          Password
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <div id="loginError" class="alert error hidden" role="alert"></div>
+        <button id="loginBtn" class="btn primary" type="submit">Sign in</button>
+        <p class="hint">First time signing in with a temporary password? You will set your own password next.</p>
+      </form>
+    </section>
+
+    <section id="changePasswordView" class="card narrow hidden">
+      <p class="eyebrow">First sign in</p>
+      <h2>Set your password</h2>
+      <p class="muted">Your temporary password worked. Choose a password only you know before continuing.</p>
+      <form id="changePasswordForm" class="stack">
+        <label>
+          New password
+          <input id="newPassword" type="password" autocomplete="new-password" required minlength="8">
+        </label>
+        <label>
+          Confirm new password
+          <input id="confirmPassword" type="password" autocomplete="new-password" required minlength="8">
+        </label>
+        <div id="changePasswordError" class="alert error hidden" role="alert"></div>
+        <button id="changePasswordBtn" class="btn primary" type="submit">Save password</button>
+      </form>
+    </section>
+
+    <section id="deactivatedView" class="card narrow hidden">
+      <p class="eyebrow">Account deactivated</p>
+      <h2>This OL ID account is turned off</h2>
+      <p id="deactivatedMessage" class="muted">Your coach has deactivated this account. Ask your coach if you still need access.</p>
+      <button id="backToLoginBtn" class="btn primary" type="button">Back to sign in</button>
+    </section>
+
+    <section id="noAccessView" class="card narrow hidden">
+      <p class="eyebrow">OL ID</p>
+      <h2>No OL ID access yet</h2>
+      <p id="noAccessMessage" class="muted">This account is signed in, but it is not set up for OL ID yet. Ask your coach to add you to the program roster.</p>
+    </section>
+
+    <section id="playerView" class="card hidden">
+      <p class="eyebrow">Player account</p>
+      <h2>Your OL ID account is ready</h2>
+      <div class="stack">
+        <div class="identity">
+          <div id="playerAvatar" class="avatar" aria-hidden="true">OL</div>
+          <div>
+            <h3 id="playerName">Player</h3>
+            <p id="playerMeta" class="muted"></p>
+            <p id="playerProgram" class="muted"></p>
+            <p class="muted">Username: <code id="playerUsername"></code></p>
+          </div>
+        </div>
+        <div class="empty">
+          <h3>OL ID training launches with the OL game</h3>
+          <p class="muted">Your login is set up and your account is tied to your program. There are no OL ID reps to run yet, so there is nothing to score today. When the OL game opens, your training will start here.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="coachView" class="card hidden">
+      <p class="eyebrow">Coach tools</p>
+      <h2>Player Accounts</h2>
+      <p class="muted">Provision OL player logins, send each player their starter password, reset passwords, and turn accounts off when a player leaves the program.</p>
+
+      <div class="toolbar">
+        <label>
+          Program
+          <select id="orgSelect"></select>
+        </label>
+        <span id="roleBadge" class="badge"></span>
+      </div>
+      <div id="coachError" class="alert error hidden" role="alert"></div>
+      <div id="coachSuccess" class="alert success hidden" role="status"></div>
+      <p id="roleNote" class="hint"></p>
+
+      <div class="stack">
+        <section id="provisionPanel" class="card" style="box-shadow:none">
+          <h3>Add players from a roster</h3>
+          <p class="muted">Paste one player per line: <strong>Name, Jersey, Position, Contact email, Contact phone</strong>. Position and contacts are optional. Tabs work too.</p>
+          <label>
+            Roster
+            <textarea id="rosterText" placeholder="Landon Graves, 9, LT, parent@example.com, 555-010-2233&#10;Aidan Armenta, 3, C"></textarea>
+          </label>
+          <div class="actions" style="margin-top:1rem">
+            <button id="provisionBtn" class="btn primary" type="button">Provision players</button>
+            <span class="hint">New players get a username and temporary password. Existing players are not duplicated.</span>
+          </div>
+        </section>
+
+        <section id="credentialsPanel" class="card hidden" style="box-shadow:none">
+          <h3>Credentials sheet</h3>
+          <p id="credentialsSummary" class="muted"></p>
+          <div id="credentialsList" class="stack"></div>
+        </section>
+
+        <section id="resetPanel" class="card hidden" style="box-shadow:none">
+          <h3>Password reset</h3>
+          <p class="muted">Send this temporary password to the player. They will set their own password at the next sign in.</p>
+          <div id="resetResult" class="stack"></div>
+        </section>
+
+        <section class="card" style="box-shadow:none">
+          <div class="toolbar">
+            <div>
+              <h3>OL players</h3>
+              <p class="muted" style="margin:0">Accounts in this program for the OL app.</p>
+            </div>
+            <button id="refreshPlayersBtn" class="btn" type="button">Refresh</button>
+          </div>
+          <div id="playersEmpty" class="alert info hidden">No OL player accounts yet. Provision a roster to create the first logins.</div>
+          <div id="playersTableWrap" class="table-wrap hidden">
+            <table>
+              <thead>
+                <tr>
+                  <th>Player</th>
+                  <th>Username</th>
+                  <th>Contact</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="playersBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer>OL ID is part of Pigskin Varsity. Training launches with the OL game.</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://oexwdevhpxakuahzadsl.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'PIGSKIN_VARSITY_PUBLISHABLE_KEY_PLACEHOLDER';
+    const PLAYER_EMAIL_DOMAIN = 'players.pigskindata.com';
+    const APP = 'ol';
+    const STAFF_ROLES = ['owner', 'admin', 'coach'];
+
+    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+
+    const state = {
+      user: null,
+      profile: null,
+      memberships: [],
+      staffMemberships: [],
+      identities: [],
+      orgsById: {},
+      activeOrgId: '',
+      players: [],
+      pendingIdentity: null,
+      deactivatedFlag: false,
+      loadingPromise: null
+    };
+    const sharePayloads = new Map();
+
+    const $ = (id) => document.getElementById(id);
+    const views = ['loadingView', 'loginView', 'changePasswordView', 'deactivatedView', 'noAccessView', 'playerView', 'coachView'];
+
+    function showView(id) {
+      views.forEach((viewId) => $(viewId).classList.toggle('hidden', viewId !== id));
+    }
+
+    function setAlert(id, message) {
+      const el = $(id);
+      if (!message) {
+        el.textContent = '';
+        el.classList.add('hidden');
+        return;
+      }
+      el.textContent = message;
+      el.classList.remove('hidden');
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function initials(name) {
+      const parts = String(name || 'OL').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'OL';
+      return parts.slice(0, 2).map((part) => part[0].toUpperCase()).join('');
+    }
+
+    function orgName(orgId) {
+      return state.orgsById[orgId]?.name || 'Your program';
+    }
+
+    function activeRole() {
+      return state.staffMemberships.find((m) => m.organization_id === state.activeOrgId)?.role || '';
+    }
+
+    function canProvision() {
+      return ['owner', 'admin'].includes(activeRole());
+    }
+
+    function canSetEnabled() {
+      return ['owner', 'admin'].includes(activeRole());
+    }
+
+    function canReset() {
+      return STAFF_ROLES.includes(activeRole());
+    }
+
+    function updateHeader() {
+      const name = state.profile?.display_name || state.identities[0]?.display_name || state.user?.email || '';
+      $('accountName').textContent = state.user ? name : '';
+      $('signOutBtn').classList.toggle('hidden', !state.user);
+    }
+
+    function signInLink() {
+      return window.location.href.split('#')[0];
+    }
+
+    function loginMessage(player) {
+      return [
+        `Hi ${player.display_name}, your OL ID login is ready.`,
+        '',
+        `Username: ${player.username}`,
+        `Temporary password: ${player.temp_password}`,
+        `Sign in: ${signInLink()}`,
+        '',
+        'You will set your own password the first time you sign in.'
+      ].join('\n');
+    }
+
+    function registerShare(player) {
+      const key = `${player.username}:${player.temp_password}`;
+      sharePayloads.set(key, player);
+      return key;
+    }
+
+    function shareButtonsHtml(player) {
+      if (!player.temp_password) return '';
+      const key = escapeHtml(registerShare(player));
+      const emailDisabled = player.contact_email ? '' : ' disabled title="No contact email on file"';
+      const textDisabled = player.contact_phone ? '' : ' disabled title="No contact phone on file"';
+      return `<div class="actions">
+        <button class="btn small" type="button" data-share-action="copy" data-share-key="${key}">Copy</button>
+        <button class="btn small" type="button" data-share-action="email" data-share-key="${key}"${emailDisabled}>Email</button>
+        <button class="btn small" type="button" data-share-action="text" data-share-key="${key}"${textDisabled}>Text</button>
+      </div>`;
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+
+    async function callProvisionFunction(body) {
+      const { data: sessionData } = await client.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error('Your session has expired. Sign in again.');
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/provision-roster`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+          apikey: SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify(body)
+      });
+      let payload = null;
+      try { payload = await response.json(); } catch { payload = null; }
+      if (!response.ok) throw new Error(payload?.error || `Request failed (${response.status}).`);
+      return payload;
+    }
+
+    function parseRoster(text) {
+      const roster = [];
+      const errors = [];
+      String(text || '').split(/\r?\n/).forEach((line, index) => {
+        if (!line.trim()) return;
+        const parts = line.includes('\t') ? line.split('\t') : line.split(',');
+        const clean = parts.map((part) => part.trim());
+        const displayName = clean[0] || '';
+        const jerseyNumber = clean[1] || '';
+        if (!displayName || !jerseyNumber) {
+          errors.push(`Line ${index + 1}: name and jersey are required.`);
+          return;
+        }
+        const entry = { display_name: displayName, jersey_number: jerseyNumber };
+        if (clean[2]) entry.position = clean[2];
+        if (clean[3]) entry.contact_email = clean[3];
+        if (clean[4]) entry.contact_phone = clean[4];
+        roster.push(entry);
+      });
+      if (!roster.length && !errors.length) errors.push('Paste at least one player.');
+      return { roster, errors };
+    }
+
+    function renderPlayer(identity) {
+      $('playerAvatar').textContent = initials(identity.display_name);
+      $('playerName').textContent = identity.display_name;
+      const meta = [`#${identity.jersey_number}`, identity.position, identity.class_year].filter(Boolean).join(' • ');
+      $('playerMeta').textContent = meta;
+      $('playerProgram').textContent = orgName(identity.organization_id);
+      $('playerUsername').textContent = identity.username;
+    }
+
+    function renderCoachShell() {
+      const select = $('orgSelect');
+      select.innerHTML = state.staffMemberships.map((m) => `<option value="${escapeHtml(m.organization_id)}">${escapeHtml(orgName(m.organization_id))}</option>`).join('');
+      select.value = state.activeOrgId;
+      select.disabled = state.staffMemberships.length < 2;
+      const role = activeRole();
+      $('roleBadge').textContent = role || 'staff';
+      $('roleNote').textContent = canProvision()
+        ? 'You can provision players, reset passwords, and turn accounts on or off.'
+        : 'You can reset passwords. Provisioning and activation changes require an owner or admin.';
+      $('provisionPanel').classList.toggle('hidden', !canProvision());
+    }
+
+    function playerStatusHtml(player) {
+      const badges = [];
+      badges.push(player.enabled ? '<span class="badge on">Active</span>' : '<span class="badge off">Deactivated</span>');
+      if (player.must_change_password) badges.push('<span class="badge">Password change pending</span>');
+      return badges.join(' ');
+    }
+
+    function renderPlayers() {
+      const empty = $('playersEmpty');
+      const wrap = $('playersTableWrap');
+      const body = $('playersBody');
+      if (!state.players.length) {
+        empty.classList.remove('hidden');
+        wrap.classList.add('hidden');
+        body.innerHTML = '';
+        return;
+      }
+      empty.classList.add('hidden');
+      wrap.classList.remove('hidden');
+      body.innerHTML = state.players.map((player) => {
+        const meta = [`#${player.jersey_number}`, player.position, player.class_year].filter(Boolean).join(' • ');
+        const contact = [player.contact_email, player.contact_phone].filter(Boolean).map(escapeHtml).join('<br>') || '<span class="muted">No contact on file</span>';
+        const reset = canReset() ? `<button class="btn small" type="button" data-player-action="reset" data-username="${escapeHtml(player.username)}">Reset</button>` : '';
+        const toggleLabel = player.enabled ? 'Deactivate' : 'Reactivate';
+        const toggleClass = player.enabled ? 'btn small danger' : 'btn small';
+        const toggle = canSetEnabled() ? `<button class="${toggleClass}" type="button" data-player-action="toggle" data-username="${escapeHtml(player.username)}">${toggleLabel}</button>` : '';
+        return `<tr>
+          <td><strong>${escapeHtml(player.display_name)}</strong><br><span class="muted">${escapeHtml(meta)}</span></td>
+          <td><code>${escapeHtml(player.username)}</code></td>
+          <td>${contact}</td>
+          <td>${playerStatusHtml(player)}</td>
+          <td><div class="actions">${reset}${toggle}</div></td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function loadPlayers() {
+      if (!state.activeOrgId) return;
+      setAlert('coachError', '');
+      const { data, error } = await client
+        .from('player_identities')
+        .select('id, organization_id, user_id, app, username, display_name, jersey_number, position, class_year, contact_email, contact_phone, must_change_password, enabled')
+        .eq('organization_id', state.activeOrgId)
+        .eq('app', APP)
+        .order('display_name', { ascending: true });
+      if (error) throw error;
+      state.players = data || [];
+      renderPlayers();
+    }
+
+    function renderCredentials(results, roster) {
+      const panel = $('credentialsPanel');
+      const list = $('credentialsList');
+      const created = results.filter((r) => r.status === 'created').length;
+      const existing = results.filter((r) => r.status === 'existing').length;
+      const failed = results.filter((r) => r.status === 'error').length;
+      $('credentialsSummary').textContent = `${created} created, ${existing} already set up, ${failed} need attention. Temporary passwords show only here.`;
+      list.innerHTML = results.map((result, index) => {
+        const rosterEntry = roster[index] || {};
+        const player = {
+          display_name: result.display_name || rosterEntry.display_name || 'Player',
+          username: result.username || '',
+          temp_password: result.temp_password || '',
+          contact_email: rosterEntry.contact_email || '',
+          contact_phone: rosterEntry.contact_phone || ''
+        };
+        if (result.status === 'created') {
+          return `<div class="sheet-row">
+            <div class="sheet-head"><strong>${escapeHtml(player.display_name)}</strong><span class="badge on">Created</span></div>
+            <div>Username: <code>${escapeHtml(player.username)}</code></div>
+            <div>Temporary password: <code>${escapeHtml(player.temp_password)}</code></div>
+            ${shareButtonsHtml(player)}
+          </div>`;
+        }
+        if (result.status === 'existing') {
+          return `<div class="sheet-row">
+            <div class="sheet-head"><strong>${escapeHtml(player.display_name)}</strong><span class="badge">Already set up</span></div>
+            <div>Username: <code>${escapeHtml(player.username)}</code></div>
+            <p class="muted" style="margin:0">No new password was issued. Use Reset if this player needs a new temporary password.</p>
+          </div>`;
+        }
+        return `<div class="sheet-row">
+          <div class="sheet-head"><strong>${escapeHtml(player.display_name)}</strong><span class="badge off">Needs attention</span></div>
+          <p class="muted" style="margin:0">${escapeHtml(result.error || 'This player could not be provisioned.')}</p>
+        </div>`;
+      }).join('');
+      panel.classList.remove('hidden');
+    }
+
+    function renderReset(player, tempPassword) {
+      const sharePlayer = {
+        display_name: player.display_name,
+        username: player.username,
+        temp_password: tempPassword,
+        contact_email: player.contact_email || '',
+        contact_phone: player.contact_phone || ''
+      };
+      $('resetResult').innerHTML = `<div class="sheet-row">
+        <div class="sheet-head"><strong>${escapeHtml(player.display_name)}</strong><span class="badge">Reset</span></div>
+        <div>Username: <code>${escapeHtml(player.username)}</code></div>
+        <div>Temporary password: <code>${escapeHtml(tempPassword)}</code></div>
+        ${shareButtonsHtml(sharePlayer)}
+      </div>`;
+      $('resetPanel').classList.remove('hidden');
+    }
+
+    async function handleDeactivated(identity) {
+      state.deactivatedFlag = true;
+      const program = identity ? orgName(identity.organization_id) : 'your program';
+      $('deactivatedMessage').textContent = `This OL ID account for ${program} is turned off. Ask your coach if you still need access.`;
+      showView('deactivatedView');
+      await client.auth.signOut();
+      state.user = null;
+      updateHeader();
+    }
+
+    async function loadContext() {
+      if (state.loadingPromise) return state.loadingPromise;
+      state.loadingPromise = (async () => {
+        showView('loadingView');
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        if (sessionError) throw sessionError;
+        state.user = sessionData.session?.user || null;
+        updateHeader();
+        if (!state.user) {
+          showView(state.deactivatedFlag ? 'deactivatedView' : 'loginView');
+          return;
+        }
+
+        const [profileRes, membershipsRes, identitiesRes] = await Promise.all([
+          client.from('profiles').select('id, display_name').eq('id', state.user.id).maybeSingle(),
+          client.from('org_memberships').select('organization_id, role').eq('user_id', state.user.id),
+          client.from('player_identities')
+            .select('id, organization_id, user_id, app, username, display_name, jersey_number, position, class_year, contact_email, contact_phone, must_change_password, enabled')
+            .eq('user_id', state.user.id)
+            .eq('app', APP)
+        ]);
+        if (profileRes.error) throw profileRes.error;
+        if (membershipsRes.error) throw membershipsRes.error;
+        if (identitiesRes.error) throw identitiesRes.error;
+
+        state.profile = profileRes.data || null;
+        state.memberships = membershipsRes.data || [];
+        state.identities = identitiesRes.data || [];
+        state.staffMemberships = state.memberships.filter((m) => STAFF_ROLES.includes(m.role));
+
+        const orgIds = [...new Set([
+          ...state.memberships.map((m) => m.organization_id),
+          ...state.identities.map((i) => i.organization_id)
+        ].filter(Boolean))];
+        state.orgsById = {};
+        if (orgIds.length) {
+          const { data: orgs, error: orgError } = await client.from('organizations').select('id, name').in('id', orgIds);
+          if (orgError) throw orgError;
+          state.orgsById = Object.fromEntries((orgs || []).map((org) => [org.id, org]));
+        }
+        updateHeader();
+
+        const identity = state.identities.find((i) => i.enabled) || state.identities[0] || null;
+        if (identity && !identity.enabled) {
+          await handleDeactivated(identity);
+          return;
+        }
+        if (identity?.must_change_password) {
+          state.pendingIdentity = identity;
+          setAlert('changePasswordError', '');
+          showView('changePasswordView');
+          return;
+        }
+        if (state.staffMemberships.length) {
+          if (!state.staffMemberships.some((m) => m.organization_id === state.activeOrgId)) {
+            state.activeOrgId = state.staffMemberships[0].organization_id;
+          }
+          renderCoachShell();
+          showView('coachView');
+          await loadPlayers();
+          return;
+        }
+        if (identity) {
+          renderPlayer(identity);
+          showView('playerView');
+          return;
+        }
+        $('noAccessMessage').textContent = 'This account is signed in, but it is not set up for OL ID yet. Ask your coach to add you to the program roster.';
+        showView('noAccessView');
+      })();
+      try {
+        await state.loadingPromise;
+      } finally {
+        state.loadingPromise = null;
+      }
+    }
+
+    function showFatal(error) {
+      const message = error?.message || 'OL ID could not load your account. Try signing in again.';
+      if (state.user) {
+        $('noAccessMessage').textContent = message;
+        showView('noAccessView');
+      } else {
+        setAlert('loginError', message);
+        showView('loginView');
+      }
+    }
+
+    $('loginForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      setAlert('loginError', '');
+      const identifier = $('identifier').value.trim().toLowerCase();
+      const password = $('password').value;
+      const email = identifier.includes('@') ? identifier : `${identifier}@${PLAYER_EMAIL_DOMAIN}`;
+      $('loginBtn').disabled = true;
+      try {
+        const { error } = await client.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await loadContext();
+      } catch (error) {
+        setAlert('loginError', error.message || 'Sign in failed. Check the username or email and password.');
+      } finally {
+        $('loginBtn').disabled = false;
+      }
+    });
+
+    $('changePasswordForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      setAlert('changePasswordError', '');
+      const newPassword = $('newPassword').value;
+      const confirmPassword = $('confirmPassword').value;
+      if (newPassword.length < 8) {
+        setAlert('changePasswordError', 'Use at least 8 characters.');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        setAlert('changePasswordError', 'The passwords do not match.');
+        return;
+      }
+      $('changePasswordBtn').disabled = true;
+      try {
+        const { error } = await client.auth.updateUser({ password: newPassword });
+        if (error) throw error;
+        const identity = state.pendingIdentity;
+        if (!identity) throw new Error('Your player account could not be found. Sign in again.');
+        const { data: updated, error: flagError } = await client
+          .from('player_identities')
+          .update({ must_change_password: false })
+          .eq('id', identity.id)
+          .eq('user_id', state.user.id)
+          .select('id');
+        if (flagError) throw new Error(`Your password was changed, but OL ID could not clear the first-login flag: ${flagError.message}`);
+        if (!updated?.length) throw new Error('Your password was changed, but OL ID could not clear the first-login flag. Sign in again or ask your coach to reset your password.');
+        state.pendingIdentity = null;
+        await loadContext();
+      } catch (error) {
+        setAlert('changePasswordError', error.message || 'Password change failed.');
+      } finally {
+        $('changePasswordBtn').disabled = false;
+      }
+    });
+
+    $('signOutBtn').addEventListener('click', async () => {
+      state.deactivatedFlag = false;
+      await client.auth.signOut();
+      state.user = null;
+      updateHeader();
+      showView('loginView');
+    });
+
+    $('backToLoginBtn').addEventListener('click', () => {
+      state.deactivatedFlag = false;
+      showView('loginView');
+    });
+
+    $('orgSelect').addEventListener('change', async (event) => {
+      state.activeOrgId = event.target.value;
+      setAlert('coachError', '');
+      setAlert('coachSuccess', '');
+      renderCoachShell();
+      try {
+        await loadPlayers();
+      } catch (error) {
+        setAlert('coachError', error.message || 'Players could not be loaded.');
+      }
+    });
+
+    $('refreshPlayersBtn').addEventListener('click', async () => {
+      try {
+        await loadPlayers();
+      } catch (error) {
+        setAlert('coachError', error.message || 'Players could not be loaded.');
+      }
+    });
+
+    $('provisionBtn').addEventListener('click', async () => {
+      setAlert('coachError', '');
+      setAlert('coachSuccess', '');
+      const { roster, errors } = parseRoster($('rosterText').value);
+      if (errors.length) {
+        setAlert('coachError', errors.join(' '));
+        return;
+      }
+      $('provisionBtn').disabled = true;
+      try {
+        const payload = await callProvisionFunction({ action: 'provision', organization_id: state.activeOrgId, app: APP, roster });
+        renderCredentials(payload.results || [], roster);
+        await loadPlayers();
+        setAlert('coachSuccess', 'Roster processed. Send each new player their login from the credentials sheet.');
+      } catch (error) {
+        setAlert('coachError', error.message || 'Provisioning failed.');
+      } finally {
+        $('provisionBtn').disabled = false;
+      }
+    });
+
+    $('playersBody').addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-player-action]');
+      if (!button) return;
+      const username = button.dataset.username;
+      const player = state.players.find((p) => p.username === username);
+      if (!player) return;
+      setAlert('coachError', '');
+      setAlert('coachSuccess', '');
+      button.disabled = true;
+      try {
+        if (button.dataset.playerAction === 'reset') {
+          const payload = await callProvisionFunction({ action: 'reset', organization_id: state.activeOrgId, app: APP, username });
+          renderReset(player, payload.temp_password);
+          await loadPlayers();
+          setAlert('coachSuccess', `Password reset for ${player.display_name}.`);
+        }
+        if (button.dataset.playerAction === 'toggle') {
+          const nextEnabled = !player.enabled;
+          const verb = nextEnabled ? 'Reactivate' : 'Deactivate';
+          if (!window.confirm(`${verb} ${player.display_name}?`)) return;
+          await callProvisionFunction({ action: 'set_enabled', organization_id: state.activeOrgId, app: APP, username, enabled: nextEnabled });
+          await loadPlayers();
+          setAlert('coachSuccess', `${player.display_name} is now ${nextEnabled ? 'active' : 'deactivated'}.`);
+        }
+      } catch (error) {
+        setAlert('coachError', error.message || 'That action failed.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-share-action]');
+      if (!button || button.disabled) return;
+      const player = sharePayloads.get(button.dataset.shareKey);
+      if (!player) return;
+      const message = loginMessage(player);
+      try {
+        if (button.dataset.shareAction === 'copy') {
+          await copyText(message);
+          const original = button.textContent;
+          button.textContent = 'Copied';
+          window.setTimeout(() => { button.textContent = original; }, 1600);
+        }
+        if (button.dataset.shareAction === 'email') {
+          window.location.href = `mailto:${player.contact_email}?subject=${encodeURIComponent('Your OL ID login')}&body=${encodeURIComponent(message)}`;
+        }
+        if (button.dataset.shareAction === 'text') {
+          const phone = String(player.contact_phone || '').replace(/[^\d+]/g, '');
+          window.location.href = `sms:${phone}?&body=${encodeURIComponent(message)}`;
+        }
+      } catch (error) {
+        setAlert('coachError', error.message || 'That share action failed.');
+      }
+    });
+
+    client.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        state.user = null;
+        updateHeader();
+        showView(state.deactivatedFlag ? 'deactivatedView' : 'loginView');
+        return;
+      }
+      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
+        loadContext().catch(showFatal);
+      }
+    });
+
+    loadContext().catch(showFatal);
+  </script>
+</body>
+</html>
