@@ -396,6 +396,7 @@
       activeOrgId: '',
       players: [],
       pendingIdentity: null,
+      passwordLanding: /(^|[#&])type=(recovery|invite)(&|$)/.test(location.hash),
       deactivatedFlag: false,
       loadingPromise: null
     };
@@ -737,6 +738,12 @@
           await handleDeactivated(identity);
           return;
         }
+        if (state.passwordLanding) {
+          state.pendingIdentity = identity || null;
+          setAlert('changePasswordError', '');
+          showView('changePasswordView');
+          return;
+        }
         if (identity?.must_change_password) {
           state.pendingIdentity = identity;
           setAlert('changePasswordError', '');
@@ -814,15 +821,20 @@
         const { error } = await client.auth.updateUser({ password: newPassword });
         if (error) throw error;
         const identity = state.pendingIdentity;
-        if (!identity) throw new Error('Your player account could not be found. Sign in again.');
-        const { data: updated, error: flagError } = await client
-          .from('player_identities')
-          .update({ must_change_password: false })
-          .eq('id', identity.id)
-          .eq('user_id', state.user.id)
-          .select('id');
-        if (flagError) throw new Error(`Your password was changed, but OL ID could not clear the first-login flag: ${flagError.message}`);
-        if (!updated?.length) throw new Error('Your password was changed, but OL ID could not clear the first-login flag. Sign in again or ask your coach to reset your password.');
+        if (identity) {
+          const { data: updated, error: flagError } = await client
+            .from('player_identities')
+            .update({ must_change_password: false })
+            .eq('id', identity.id)
+            .eq('user_id', state.user.id)
+            .select('id');
+          if (flagError) throw new Error(`Your password was changed, but OL ID could not clear the first-login flag: ${flagError.message}`);
+          if (!updated?.length) throw new Error('Your password was changed, but OL ID could not clear the first-login flag. Sign in again or ask your coach to reset your password.');
+        } else if (!state.passwordLanding) {
+          throw new Error('Your player account could not be found. Sign in again.');
+        }
+        history.replaceState({}, document.title, location.pathname);
+        state.passwordLanding = false;
         state.pendingIdentity = null;
         await loadContext();
       } catch (error) {
