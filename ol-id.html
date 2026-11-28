@@ -282,6 +282,12 @@
       <p id="noAccessMessage" class="muted">This account is signed in, but it is not set up for OL ID yet. Ask your coach to add you to the program roster.</p>
     </section>
 
+    <section id="accessPausedView" class="card narrow hidden">
+      <p class="eyebrow">OL ID</p>
+      <h2>Access paused</h2>
+      <p class="muted">Program access is paused. Contact Pigskin Data to restore access.</p>
+    </section>
+
     <section id="playerView" class="card hidden">
       <p class="eyebrow">Player account</p>
       <h2>Your OL ID account is ready</h2>
@@ -393,6 +399,7 @@
       staffMemberships: [],
       identities: [],
       orgsById: {},
+      orgAccessById: {},
       activeOrgId: '',
       players: [],
       pendingIdentity: null,
@@ -403,7 +410,7 @@
     const sharePayloads = new Map();
 
     const $ = (id) => document.getElementById(id);
-    const views = ['loadingView', 'loginView', 'changePasswordView', 'deactivatedView', 'noAccessView', 'playerView', 'coachView'];
+    const views = ['loadingView', 'loginView', 'changePasswordView', 'deactivatedView', 'noAccessView', 'accessPausedView', 'playerView', 'coachView'];
 
     function showView(id) {
       views.forEach((viewId) => $(viewId).classList.toggle('hidden', viewId !== id));
@@ -437,6 +444,32 @@
 
     function orgName(orgId) {
       return state.orgsById[orgId]?.name || 'Your program';
+    }
+
+    function orgAccess(orgId) {
+      return state.orgAccessById[orgId] || null;
+    }
+
+    function isAccessInactive(orgId) {
+      const access = orgAccess(orgId);
+      if (!access) return false;
+      if (access.access_status === 'cutoff') return true;
+      if (!access.access_expires_at) return false;
+      const expiresAt = Date.parse(access.access_expires_at);
+      return Number.isFinite(expiresAt) && expiresAt <= Date.now();
+    }
+
+    function relevantOrgId(identity) {
+      if (identity?.organization_id) return identity.organization_id;
+      if (!state.staffMemberships.length) return '';
+      if (!state.staffMemberships.some((m) => m.organization_id === state.activeOrgId)) {
+        state.activeOrgId = state.staffMemberships[0].organization_id;
+      }
+      return state.activeOrgId;
+    }
+
+    function showAccessPaused() {
+      showView('accessPausedView');
     }
 
     function activeRole() {
@@ -726,10 +759,17 @@
           ...state.identities.map((i) => i.organization_id)
         ].filter(Boolean))];
         state.orgsById = {};
+        state.orgAccessById = {};
         if (orgIds.length) {
-          const { data: orgs, error: orgError } = await client.from('organizations').select('id, name').in('id', orgIds);
+          const { data: orgs, error: orgError } = await client.from('organizations').select('id, name, access_status, access_term_months, access_started_at, access_expires_at').in('id', orgIds);
           if (orgError) throw orgError;
           state.orgsById = Object.fromEntries((orgs || []).map((org) => [org.id, org]));
+          state.orgAccessById = Object.fromEntries((orgs || []).map((org) => [org.id, {
+            access_status: org.access_status,
+            access_term_months: org.access_term_months,
+            access_started_at: org.access_started_at,
+            access_expires_at: org.access_expires_at
+          }]));
         }
         updateHeader();
 
@@ -742,6 +782,11 @@
           state.pendingIdentity = identity || null;
           setAlert('changePasswordError', '');
           showView('changePasswordView');
+          return;
+        }
+        const accessOrgId = relevantOrgId(identity);
+        if (accessOrgId && isAccessInactive(accessOrgId)) {
+          showAccessPaused();
           return;
         }
         if (identity?.must_change_password) {
@@ -861,6 +906,10 @@
       state.activeOrgId = event.target.value;
       setAlert('coachError', '');
       setAlert('coachSuccess', '');
+      if (isAccessInactive(state.activeOrgId)) {
+        showAccessPaused();
+        return;
+      }
       renderCoachShell();
       try {
         await loadPlayers();
