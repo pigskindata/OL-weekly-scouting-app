@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OL ID | Pigskin Varsity</title>
+  <title>OL Identification | Pigskin Data</title>
   <style>
     :root {
       color-scheme: dark;
@@ -13,7 +13,9 @@
       --line: #263650;
       --text: #f4f7fb;
       --muted: #a9b7c9;
-      --gold: #f5c542;
+      --brand-primary: #0B1F3A;
+      --brand-accent: #F5B921;
+      --gold: var(--brand-accent);
       --gold-dark: #8a6408;
       --danger: #ff8a8a;
       --success: #8be0a4;
@@ -24,8 +26,8 @@
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(circle at top left, rgba(245, 197, 66, 0.14), transparent 34rem),
-        linear-gradient(180deg, #0a111f 0%, var(--bg) 52%, #05080e 100%);
+        radial-gradient(circle at top left, color-mix(in srgb, var(--brand-accent) 14%, transparent), transparent 34rem),
+        linear-gradient(180deg, color-mix(in srgb, var(--brand-primary) 72%, #05080e) 0%, var(--bg) 52%, #05080e 100%);
       color: var(--text);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
@@ -36,28 +38,18 @@
       justify-content: space-between;
       gap: 1rem;
       padding: 1rem clamp(1rem, 4vw, 2.5rem);
-      border-bottom: 1px solid rgba(245, 197, 66, 0.18);
-      background: rgba(7, 11, 18, 0.82);
+      border-bottom: 1px solid color-mix(in srgb, var(--brand-accent) 22%, transparent);
+      background: color-mix(in srgb, var(--brand-primary) 82%, #05080e);
       backdrop-filter: blur(14px);
       position: sticky;
       top: 0;
       z-index: 5;
     }
-    .brand { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
-    .mark {
-      width: 2.65rem;
-      height: 2.65rem;
-      border-radius: 0.8rem;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(145deg, #1d2c46, #0c1424);
-      border: 1px solid rgba(245, 197, 66, 0.45);
-      color: var(--gold);
-      font-weight: 900;
-      letter-spacing: 0.04em;
-    }
-    .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.02em; }
-    .brand p { margin: 0.12rem 0 0; color: var(--muted); font-size: 0.86rem; }
+    .brand { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+    .brand-logo { height: 64px; width: auto; max-width: 170px; object-fit: contain; display: block; flex: 0 0 auto; }
+    .brand-words { min-width: 0; }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.02em; line-height: 1.1; }
+    .brand p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.9rem; letter-spacing: 0.04em; }
     .account { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
     .account-name {
       color: var(--muted);
@@ -92,7 +84,17 @@
     .stack { display: grid; gap: 1rem; }
     .grid { display: grid; gap: 1rem; }
     .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    @media (max-width: 760px) { .grid.two { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) {
+      .grid.two { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 0.9rem 1rem; }
+      .brand { gap: 0.75rem; }
+      .brand-logo { height: 48px; max-width: 124px; }
+      .brand h1 { font-size: 1.15rem; }
+      .brand p { font-size: 0.82rem; }
+      .account { justify-content: space-between; }
+      .btn { min-height: 44px; }
+      main { width: calc(100% - 1rem); margin: 1rem auto 2rem; }
+    }
     label { display: grid; gap: 0.4rem; font-weight: 700; color: #dce7f5; }
     input, textarea, select {
       width: 100%;
@@ -213,10 +215,10 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="mark" aria-hidden="true">OL</div>
-      <div>
-        <h1>OL ID</h1>
-        <p>Pigskin Varsity account access</p>
+      <img id="brandLogo" class="brand-logo" src="data:image/webp;base64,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" alt="Pigskin Data">
+      <div class="brand-words">
+        <h1>OL Identification</h1>
+        <p>Pigskin Data · Offensive Line Recognition</p>
       </div>
     </div>
     <div class="account">
@@ -386,6 +388,10 @@
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VZwqJpdYDMvZ6XgmJcT-GQ_U4PjH3ia';
     const PLAYER_EMAIL_DOMAIN = 'players.pigskindata.com';
     const APP = 'ol';
+    const BRAND_LOGO_BUCKET = 'qb-id-images';
+    const DEFAULT_BRAND_PRIMARY = '#0B1F3A';
+    const DEFAULT_BRAND_ACCENT = '#F5B921';
+    const PIGSKIN_LOGO_SRC = document.getElementById('brandLogo')?.src || '';
     const STAFF_ROLES = ['owner', 'admin', 'coach'];
 
     const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -400,6 +406,7 @@
       identities: [],
       orgsById: {},
       orgAccessById: {},
+      brandingToken: 0,
       activeOrgId: '',
       players: [],
       pendingIdentity: null,
@@ -555,6 +562,39 @@
       const name = state.profile?.display_name || state.identities[0]?.display_name || state.user?.email || '';
       $('accountName').textContent = state.user ? name : '';
       $('signOutBtn').classList.toggle('hidden', !state.user);
+    }
+
+    function validBrandColor(value, fallback) {
+      return /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : fallback;
+    }
+
+    function brandingOrgId() {
+      const identity = state.identities.find((i) => i.enabled) || state.identities[0] || null;
+      return identity?.organization_id || state.activeOrgId || state.staffMemberships[0]?.organization_id || '';
+    }
+
+    async function applyBranding(orgId) {
+      const token = ++state.brandingToken;
+      const org = orgId ? state.orgsById[orgId] : null;
+      const root = document.documentElement.style;
+      root.setProperty('--brand-primary', validBrandColor(org?.brand_primary, DEFAULT_BRAND_PRIMARY));
+      root.setProperty('--brand-accent', validBrandColor(org?.brand_accent, DEFAULT_BRAND_ACCENT));
+      const img = $('brandLogo');
+      if (!img) return;
+      if (org?.brand_logo_path && state.user) {
+        try {
+          const { data, error } = await client.storage.from(BRAND_LOGO_BUCKET).createSignedUrl(org.brand_logo_path, 3600);
+          if (!error && data?.signedUrl && token === state.brandingToken) {
+            img.src = data.signedUrl;
+            img.alt = org.name ? `${org.name} logo` : 'Program logo';
+            return;
+          }
+        } catch { /* fall through to Pigskin house logo */ }
+      }
+      if (token === state.brandingToken) {
+        img.src = PIGSKIN_LOGO_SRC;
+        img.alt = 'Pigskin Data';
+      }
     }
 
     function signInLink() {
@@ -796,6 +836,7 @@
         state.user = sessionData.session?.user || null;
         updateHeader();
         if (!state.user) {
+          applyBranding('');
           if (state.passwordLanding) {
             setAlert('changePasswordError', state.passwordLandingError || '');
             showView('changePasswordView');
@@ -829,7 +870,7 @@
         state.orgsById = {};
         state.orgAccessById = {};
         if (orgIds.length) {
-          const { data: orgs, error: orgError } = await client.from('organizations').select('id, name, access_status, access_term_months, access_started_at, access_expires_at').in('id', orgIds);
+          const { data: orgs, error: orgError } = await client.from('organizations').select('id, name, access_status, access_term_months, access_started_at, access_expires_at, brand_primary, brand_accent, brand_logo_path').in('id', orgIds);
           if (orgError) throw orgError;
           state.orgsById = Object.fromEntries((orgs || []).map((org) => [org.id, org]));
           state.orgAccessById = Object.fromEntries((orgs || []).map((org) => [org.id, {
@@ -840,6 +881,7 @@
           }]));
         }
         updateHeader();
+        applyBranding(brandingOrgId());
 
         const identity = state.identities.find((i) => i.enabled) || state.identities[0] || null;
         if (identity && !identity.enabled) {
@@ -967,6 +1009,7 @@
       await client.auth.signOut();
       state.user = null;
       updateHeader();
+      applyBranding('');
       showView('loginView');
     });
 
@@ -977,6 +1020,7 @@
 
     $('orgSelect').addEventListener('change', async (event) => {
       state.activeOrgId = event.target.value;
+      applyBranding(state.activeOrgId);
       setAlert('coachError', '');
       setAlert('coachSuccess', '');
       if (isAccessInactive(state.activeOrgId)) {
