@@ -403,7 +403,9 @@
       activeOrgId: '',
       players: [],
       pendingIdentity: null,
-      passwordLanding: /(^|[#&])type=(recovery|invite)(&|$)/.test(location.hash),
+      passwordLanding: false,
+      passwordLandingError: '',
+      authLandingHandled: false,
       deactivatedFlag: false,
       loadingPromise: null
     };
@@ -425,6 +427,67 @@
       }
       el.textContent = message;
       el.classList.remove('hidden');
+    }
+
+    const EXPIRED_LINK_MESSAGE = 'This link has expired or was already used. Ask Pigskin Data to resend your invite.';
+
+    function authLandingParams() {
+      const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+      const query = new URLSearchParams(location.search);
+      return { hash, query, get: (key) => hash.get(key) || query.get(key) };
+    }
+
+    function showExpiredLinkMessage() {
+      state.passwordLanding = true;
+      state.passwordLandingError = EXPIRED_LINK_MESSAGE;
+      history.replaceState({}, document.title, location.pathname);
+      setAlert('changePasswordError', EXPIRED_LINK_MESSAGE);
+      showView('changePasswordView');
+    }
+
+    async function handleAuthLanding() {
+      if (state.authLandingHandled) return;
+      state.authLandingHandled = true;
+      const params = authLandingParams();
+      const type = params.get('type');
+      const tokenHash = params.get('token_hash');
+      const code = params.get('code');
+      const accessToken = params.hash.get('access_token');
+      const refreshToken = params.hash.get('refresh_token');
+      if (params.get('error') || params.get('error_code')) {
+        showExpiredLinkMessage();
+        return;
+      }
+      const isPasswordLanding = type === 'recovery' || type === 'invite' || !!tokenHash || !!code || (!!accessToken && !!refreshToken);
+      if (!isPasswordLanding) {
+        loadContext().catch(showFatal);
+        return;
+      }
+      state.passwordLanding = true;
+      showView('changePasswordView');
+      try {
+        const { data: sessionData } = await client.auth.getSession();
+        if (!sessionData?.session) {
+          if (tokenHash && type) {
+            const { error } = await client.auth.verifyOtp({ token_hash: tokenHash, type });
+            if (error) throw error;
+          } else if (code) {
+            const { error } = await client.auth.exchangeCodeForSession(code);
+            if (error) throw error;
+          } else if (accessToken && refreshToken) {
+            const { error } = await client.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+            if (error) throw error;
+          } else {
+            showExpiredLinkMessage();
+            return;
+          }
+        }
+      } catch (e) {
+        showExpiredLinkMessage();
+        return;
+      }
+      state.passwordLandingError = '';
+      loadContext().catch(showFatal);
     }
 
     function escapeHtml(value) {
@@ -733,6 +796,11 @@
         state.user = sessionData.session?.user || null;
         updateHeader();
         if (!state.user) {
+          if (state.passwordLanding) {
+            setAlert('changePasswordError', state.passwordLandingError || '');
+            showView('changePasswordView');
+            return;
+          }
           showView(state.deactivatedFlag ? 'deactivatedView' : 'loginView');
           return;
         }
@@ -780,7 +848,7 @@
         }
         if (state.passwordLanding) {
           state.pendingIdentity = identity || null;
-          setAlert('changePasswordError', '');
+          setAlert('changePasswordError', state.passwordLandingError || '');
           showView('changePasswordView');
           return;
         }
@@ -850,6 +918,10 @@
 
     $('changePasswordForm').addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (state.passwordLandingError) {
+        setAlert('changePasswordError', state.passwordLandingError);
+        return;
+      }
       setAlert('changePasswordError', '');
       const newPassword = $('newPassword').value;
       const confirmPassword = $('confirmPassword').value;
@@ -880,6 +952,7 @@
         }
         history.replaceState({}, document.title, location.pathname);
         state.passwordLanding = false;
+        state.passwordLandingError = '';
         state.pendingIdentity = null;
         await loadContext();
       } catch (error) {
@@ -1010,12 +1083,18 @@
         showView(state.deactivatedFlag ? 'deactivatedView' : 'loginView');
         return;
       }
+      if (event === 'PASSWORD_RECOVERY') {
+        state.authLandingHandled = true;
+        state.passwordLanding = true;
+        loadContext().catch(showFatal);
+        return;
+      }
       if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
         loadContext().catch(showFatal);
       }
     });
 
-    loadContext().catch(showFatal);
+    handleAuthLanding();
   </script>
 </body>
 </html>
